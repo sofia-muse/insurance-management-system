@@ -2,7 +2,9 @@ using InsuranceManagement.Core.Entities;
 using InsuranceManagement.Core.Enums;
 using InsuranceManagement.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace InsuranceManagement.Infrastructure.Data;
@@ -21,7 +23,11 @@ public static class DbSeeder
         var db = scope.ServiceProvider.GetRequiredService<InsuranceDbContext>();
         if (runMigrationsOnStartup && db.Database.IsRelational())
         {
-            await EnsureMigrationHistoryForLegacyDatabaseAsync(db);
+            if (await db.GetService<IRelationalDatabaseCreator>().ExistsAsync())
+            {
+                await EnsureMigrationHistoryForLegacyDatabaseAsync(db);
+            }
+
             await db.Database.MigrateAsync();
         }
 

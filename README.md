@@ -76,7 +76,21 @@ dotnet ef database update --project InsuranceManagement.Infrastructure --startup
 dotnet test
 ```
 
-Most tests run on EF InMemory. Relational invariant tests require SQL Server LocalDB.
+Most endpoint and service tests use EF InMemory. The SQL Server relational tests
+require LocalDB on Windows and use separate test databases.
+
+| Behavior | Where to review |
+| --- | --- |
+| Repeat an issue request with the same Idempotency-Key and equivalent coverage text | InsuranceManagement.Tests/ApiEndpointTests.cs checks that the original policy is returned. |
+| Reuse the same key with a changed payload | The endpoint tests assert a conflict with IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_PAYLOAD. |
+| Attempt a second active car policy for a customer or update a stale row version | InsuranceManagement.Tests/RelationalInvariantTests.cs exercises SQL Server enforcement. |
+
+To run just the endpoint and relational checks on a machine with LocalDB:
+
+    dotnet test --filter "FullyQualifiedName~ApiEndpointTests|FullyQualifiedName~RelationalInvariantTests"
+
+The Coverdesk browser simulation is a separate, synthetic walkthrough. Run the
+API tests to see the actual response contract and the SQL-backed invariants.
 
 ## Architecture
 
