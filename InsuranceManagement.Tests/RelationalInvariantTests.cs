@@ -4,6 +4,7 @@ using InsuranceManagement.Core.Enums;
 using InsuranceManagement.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace InsuranceManagement.Tests;
 
@@ -165,7 +166,11 @@ public class RelationalInvariantTests
     {
         try
         {
-            await db.Database.MigrateAsync();
+            var services = new ServiceCollection();
+            services.AddDbContext<InsuranceDbContext>(options =>
+                options.UseSqlServer(db.Database.GetConnectionString()));
+            await using var provider = services.BuildServiceProvider();
+            await DbSeeder.SeedAsync(provider, runMigrationsOnStartup: true, runSeedOnStartup: false);
         }
         catch (SqlException ex)
         {
